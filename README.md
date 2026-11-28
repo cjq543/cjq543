@@ -1,37 +1,37 @@
-# Jie Huang (黄杰) · Embedded Software & Edge Signal Processing
+# 黄杰（Jie Huang）· 嵌入式软件与端侧信号处理
 
-M.S. Candidate in Biomedical Engineering @ **University of Shanghai for Science and Technology (USST)** | B.S. in Computer Science & Technology  
-Focus: **Embedded Linux (Zynq-7020 / ARM Cortex-A9) · STM32 & FreeRTOS · Pure C++ Zero-Dependency Edge Inference · Low-Field NMR Instrumentation**
+上海理工大学 **生物医学工程** 硕士在读（本科：计算机科学与技术）  
+方向：**嵌入式 Linux（Zynq-7020 / ARM Cortex-A9）· STM32 与 FreeRTOS · 纯 C++ 零依赖端侧推理 · 低场核磁仪器测控**
 
-- Email: `13145547664@163.com`
-- Open-Source Repositories:
-  - [`stm32-freertos-sensor-gateway`](https://github.com/cjq543/stm32-freertos-sensor-gateway) — STM32F103 + FreeRTOS real-time sensor gateway (lock-free Ring Buffer, non-blocking FSM, binary Stop-and-Wait ARQ)
-  - [`lf-nmr-2d-t1t2-physics`](https://github.com/cjq543/lf-nmr-2d-t1t2-physics) — Physics-front-end 2D T1–T2 LF-NMR inversion (4.53 ms single-thread CPU, ~22× faster than fixed BRD; *Measurement Science and Technology*, under review)
-  - [`lf-nmr-t2-eval`](https://github.com/cjq543/lf-nmr-t2-eval) — Zynq-7020 Linux edge deployment & pure C++ zero-dependency denoising for LF-NMR (*Journal of Magnetic Resonance*, under external review)
+- 邮箱：`13145547664@163.com`
+- 开源项目导航：
+  - [`stm32-freertos-sensor-gateway`](https://github.com/cjq543/stm32-freertos-sensor-gateway) — STM32F103 + FreeRTOS 高实时传感器网关（Bitmask 无锁 Ring Buffer、非阻塞 FSM、自定义二进制停等 ARQ 协议）
+  - [`lf-nmr-t2-eval`](https://github.com/cjq543/lf-nmr-t2-eval) — Zynq-7020 低场核磁端边协同与纯 C++ 零依赖去噪部署（*Journal of Magnetic Resonance* 外审中，第一作者）
+  - [`lf-nmr-2d-t1t2-physics`](https://github.com/cjq543/lf-nmr-2d-t1t2-physics) — 面向无 GPU 上位机的二维 T1–T2 谱快速反演（单线程 CPU 4.53 ms，提速约 22 倍；*Measurement Science and Technology* 审稿中，第一作者）
 
 ---
 
-## Key Engineering Metrics
+## 核心工程指标一览
 
-| Project | Platform / Stack | Core Engineering Highlights | Verified Performance |
+| 项目 | 硬件 / 技术栈 | 核心工程亮点 | 实测指标 |
 | :--- | :--- | :--- | :--- |
-| **Zynq-7020 LF-NMR Edge System** | ARM Cortex-A9 (Linux), C++11, Python | TCP control & SMA loopback debug, pure C++ zero-dependency ECA-DS-TCN (`3,563` params / `14.25 kB`), pre-allocated workspace, SHA-256 weight verification | **66.14 ms/frame** on ARM (**3.94×** speedup), PyTorch parity `< 3.9e-7`, 15-scan board replay RMSE `≤ 3.2e-6` |
-| **STM32 + FreeRTOS Sensor Gateway** | STM32F103, FreeRTOS, C, Python TCP | 3-tier preemptive tasks (`vTaskDelayUntil` 100 Hz), Bitmask SPSC lock-free Ring Buffer (`256` slots), non-blocking DHT11 FSM, custom Stop-and-Wait ARQ (`0xAA 0x55`, 400 ms / 3 retries) | Deterministic 100 Hz PPG sampling, zero busy-wait blocking, verified packet dedup & ACK recovery |
-| **2D T1–T2 Fast CPU Inversion** | Python / PyTorch, Single-Thread CPU | Fixed regularized SVD physics front-end + `19.4k`-param CNN, empirical deployment boundary audits (`IR/SR`, grid coverage, `TE ≲ T2/5`) | **4.53 ms/spectrum** single-thread CPU (**~22×** faster than fixed BRD `98.39 ms`) |
+| **Zynq-7020 低场核磁端边协同系统** | ARM Cortex-A9 (Linux), C++11, Python | Linux TCP 控制与 SMA 回环排障；手写纯 C++ 零依赖 ECA-DS-TCN 算子（`3,563` 参数 / `14.25 kB`）与预分配工作区；权重头文件 SHA-256 校验 | ARM 单帧 **66.14 ms**（提速 **3.94×**），与 PyTorch 误差 `< 3.9e-7`，15 条板端回放 RMSE `≤ 3.2e-6` |
+| **STM32 + FreeRTOS 高实时传感器网关** | STM32F103, FreeRTOS, C, Python TCP | 三层抢占式任务（`vTaskDelayUntil` 100 Hz 采样）、`256` 槽位 Bitmask SPSC 无锁 Ring Buffer、DHT11 非阻塞 FSM、自定义停等 ARQ（`0xAA 0x55`，400 ms 超时 × 3 次重发） | 稳定 100 Hz PPG 采样、零微秒死等阻塞、服务端去重与 ACK 应答闭环 |
+| **低场核磁二维 T1–T2 无 GPU 快速反演** | Python / PyTorch, 单线程 CPU | 固定正则化 SVD 物理前端 + `19.4k` 参数轻量 CNN；多仪器实测验证与部署边界自检（脉冲序列、网格覆盖、`TE ≲ T2/5`） | 单线程 CPU 每谱 **4.53 ms**（较固定正则化 BRD `98.39 ms` 提速约 **22×**） |
 
 ---
 
-## Hardware Bench & Engineering Evidence
+## 硬件实物与工程实测证据
 
-### 1. Real Hardware Development Bench (Red Pitaya Zynq-7020 + STM32F103 Gateway)
-*Left: Zynq-7020 (Red Pitaya) with active cooling & SMA loopback coax; Center: STM32F103 + MAX30102 + DHT11 + MQ-135 + OLED + ESP8266 + ST-Link V2.*
+### 1. 硬件联调桌面（Red Pitaya Zynq-7020 + STM32F103 传感器网关）
+*左侧：Zynq-7020（火龙果板）+ 散热风扇 + SMA 射频回环线；中间：STM32F103 + MAX30102 + DHT11 + MQ-135 + OLED + ESP8266 + ST-Link V2。*
 
-![Hardware Bench](assets/hardware_bench.jpg)
+![硬件联调实物图](assets/hardware_bench.jpg)
 
-### 2. Zynq-7020 End-to-End Architecture & ARM Cortex-A9 Timing Budget
-![Zynq System Architecture](assets/zynq_system_architecture.png)
+### 2. Zynq-7020 端边协同架构与 ARM Cortex-A9 耗时拆解
+![Zynq 系统架构图](assets/zynq_system_architecture.png)
 
-![Zynq Timing Budget](assets/zynq_timing_budget.png)
+![ARM 耗时拆解图](assets/zynq_timing_budget.png)
 
-### 3. Physics-Front-End 2D T1–T2 Inversion (Zero-GPU CPU Inference)
-![MST Architecture Ablation](assets/mst_architecture_ablation.png)
+### 3. 二维 T1–T2 物理前端快速反演架构对比（无 GPU CPU 推理）
+![2D 反演架构对比图](assets/mst_architecture_ablation.png)
